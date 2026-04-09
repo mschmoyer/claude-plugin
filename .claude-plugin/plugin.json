@@ -1,0 +1,8 @@
+{
+  "name": "mschmoyer-claude",
+  "description": "Personal Claude Code plugin for mschmoyer. Includes songwriting tools, custom workflows, and productivity skills.",
+  "version": "1.0.0",
+  "author": {
+    "name": "mschmoyer"
+  }
+}
