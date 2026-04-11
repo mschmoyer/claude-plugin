@@ -1,25 +1,25 @@
 ---
 name: create-mureka-song
-description: Generate complete song prompts for Mureka (AI music generation platform) including title, style prompt, and lyrics. Use this skill whenever the user wants to write a song, create lyrics, make a Mureka prompt, generate music lyrics, or mentions Mureka in the context of songwriting. Also trigger when the user says things like "let's write a song about...", "I need lyrics for...", "make me a song", or references AI music generation. This skill handles the full songwriting workflow — concept -> structured lyrics -> style prompt -> rhythm/syllable quality check.
+description: Generate complete song prompts for Mureka (AI music generation platform) including title, style prompt, and lyrics. Use this skill whenever the user wants to write a song, create lyrics, make a Mureka prompt, generate music lyrics, or mentions Mureka in the context of songwriting. Also trigger when the user says things like "let's write a song about...", "I need lyrics for...", "make me a song", or references AI music generation. This skill handles the full songwriting workflow — concept -> lyrics -> analysis/refinement -> markdown output.
 ---
 
 # Create Mureka Song
 
-This skill walks the user through creating a complete Mureka-ready song: title, style prompt (<=1000 chars), and lyrics (<=5000 chars). The goal is radio-ready quality with strong choruses, solid syllabic rhythm, and style prompts that translate well to Mureka's AI music engine.
+This skill creates a complete Mureka-ready song: title, style prompt (<=1000 chars), and lyrics (<=5000 chars). The goal is radio-ready quality with strong choruses, solid syllabic rhythm, and style prompts that translate well to Mureka's AI music engine.
 
 ## Mureka Platform Rules
 
-These are hard constraints from the platform — violating them produces bad output:
+Hard constraints — violating them produces bad output:
 
 - **Production notes must use [brackets] only.** Mureka vocalizes parenthetical text (like this) as sung lyrics. Section labels, tempo cues, ad-libs, and all non-sung instructions go in [square brackets].
-  - [Verse 1], [Slow build], [Whispered], [Ad-lib: yeah, yeah]
+  - Correct: [Verse 1], [Slow build], [Whispered], [Ad-lib: yeah, yeah]
   - WRONG: (Verse 1), (Slow build), (laughing)
 - **Lyrics max: 5000 characters.** Count includes section labels and whitespace.
 - **Style prompt max: 1000 characters.** This is tight — be precise and prioritize.
 
-## Workflow Overview
+## Workflow
 
-The conversation follows this arc. Move through it naturally — don't dump the whole process on the user upfront.
+Move through these phases naturally. Don't dump the whole process on the user upfront.
 
 ### Phase 1: Concept Discovery
 
@@ -30,90 +30,122 @@ Ask the user what kind of song they want. Pull out:
 - **Any style preferences** — genre, reference artists, tempo?
 - **Audience/context** — is this for fun, a demo, a specific occasion?
 
-If the user gives a clear brief ("write a country song about shipping logistics"), skip the interview and move to Phase 2. Don't over-interrogate — infer what you can and note assumptions.
+If the user gives a clear brief ("write a country song about shipping logistics"), skip the interview and start writing. Don't over-interrogate — infer what you can and note assumptions.
 
-### Phase 2: Lyric Drafting
+### Phase 2: First Draft
 
-Generate an initial lyric sketch using the Lyric Drafter instructions in [references/lyric-drafter.md](references/lyric-drafter.md). Read that file before drafting.
+Read [references/lyric-drafter.md](references/lyric-drafter.md) before drafting.
 
-Key principles for the draft:
+Write a complete first draft of the lyrics. Key principles:
 
-- **Default structure:** Verse 1 -> Pre-Chorus -> Chorus -> Verse 2 -> Pre-Chorus -> Chorus -> Bridge -> Chorus (final). The user can override this.
+- **Default structure:** Verse 1 → Pre-Chorus → Chorus → Verse 2 → Pre-Chorus → Chorus → Bridge → Chorus (final). The user can override this.
 - **Label every section with [brackets].**
-- **The chorus is king.** It should be the most memorable, singable part. Open vowel sounds carry better melodically. Keep chorus lines shorter than verse lines — they need to breathe and repeat easily.
+- **The chorus is king.** Most memorable, most singable. Open vowel sounds. Shorter lines than verses. Room to breathe and repeat.
 
-Show the sketch to the user and ask for feedback. They may want to amend tone, swap lines, change structure, add a section, etc. Iterate until they approve.
+Present the draft to the user. Iterate on tone, lines, structure until they approve. After each revision: "Want to keep iterating or are these lyrics good to go?"
 
-Present the lyric sketch clearly with section labels. After each revision, confirm: "Want to keep iterating or are these lyrics good to go?"
+### Phase 3: Analysis & Refinement
 
-### Phase 3: Style Prompt Generation
+Once the user approves the draft, take a second pass yourself — do NOT ask the user to approve each analytical step. Run the full analysis, apply the refinements, and present the improved version.
 
-Once lyrics are approved, generate 3 style prompt options and present them to the user. Each option should be a distinct creative direction — not just minor wording variations.
+#### 3a: Rhythm & Syllable Analysis
 
-A good Mureka style prompt prioritizes these elements (in rough order of impact):
+Read [references/rhythm-analyzer.md](references/rhythm-analyzer.md) before analyzing.
 
-1. **Genre/subgenre** — e.g., "90s hip-hop boom bap", "indie folk", "K-pop dance-pop"
-2. **Tempo/energy** — e.g., "upbeat 128 BPM", "slow ballad", "mid-tempo groove"
-3. **Vocal style** — e.g., "raspy male vocal", "ethereal female harmonies", "talk-singing"
-4. **Instrumentation** — e.g., "acoustic guitar, hand claps, light percussion", "808 bass, synth pads"
-5. **Mood/atmosphere** — e.g., "nostalgic and warm", "dark and brooding", "playful and bright"
-6. **Production style** — e.g., "lo-fi bedroom production", "polished pop production", "live band feel"
+For every line in the song:
 
-Stay within the 1000-character limit. Don't waste characters on vague filler ("a song that feels emotional") — be specific and concrete.
+- **Count syllables** and note the count
+- **Map stress patterns** — mark stressed (/) and unstressed (u) syllables
+- **Beat grid visualization** — show how lines map to a 4/4 grid (or appropriate time signature for the genre)
+- **Consistency check** — lines within each section should have similar syllable counts (±2), consistent meter, and natural breath points. Chorus tolerance is tightest.
 
-Let the user pick one of the three, combine elements, or write their own. Finalize the style prompt.
+Flag and fix:
+- **Syllable cramming** — too many syllables forced into a beat (max ~12 at moderate tempo, ~8-10 at fast tempo)
+- **Stress collisions** — adjacent stressed syllables creating awkward emphasis
+- **Breath point violations** — lines too long to sing in one breath
+- **Unnatural emphasis** — weak words (the, a, of) landing on strong beats, or multi-syllable words stressed on the wrong syllable
 
-### Phase 4: Rhythm & Syllable Analysis
+#### 3b: Music Theory Pass
 
-After lyrics and style are locked, run a rhythm quality pass using the instructions in [references/rhythm-analyzer.md](references/rhythm-analyzer.md). Read that file before analyzing.
+Apply these music theory principles to refine further:
 
-This phase:
+- **Rhyme scheme consistency** — verify verse rhyme patterns (ABAB, AABB) are maintained. Fix unintentional near-rhymes that feel sloppy.
+- **Vowel quality in the chorus** — open vowels (ah, oh, ee, ay) sing better than closed ones (uh, ih). Nudge chorus hooks toward open sounds where possible without losing meaning.
+- **Melodic phrasing** — ensure line lengths allow natural breathing. No spots where a singer would run out of air.
+- **Repetition vs. variation** — enough repetition for catchiness, enough variation to avoid monotony. The chorus must earn its repetitions.
+- **Emotional arc** — the song should build. The bridge provides contrast. The final chorus feels like a payoff.
+- **Prosody** — the emotional tone of the words should match the intended musical feel. Harsh consonants (k, t, p) for aggressive energy; soft consonants (m, n, l) and open vowels for tenderness.
+- **Melodic contour hints** — lines that are meant to soar should end on open, upward-feeling vowels (ee, ay, oh). Lines that resolve should land on grounded sounds (ah, oo).
+- **Syncopation potential** — for genres that benefit from it (hip-hop, pop, R&B), ensure some lines have natural off-beat emphasis points.
 
-- Maps out beats and syllables per line, visualized for the user
-- Checks stressed/unstressed patterns against the intended tempo and genre
-- Flags lines with awkward phrasing, too many crammed syllables, or unnatural stress
-- Pays special attention to the chorus — it must flow effortlessly
-- Suggests specific line rewrites where rhythm is off
+#### 3c: Present the Refined Version
 
-Present the analysis visually — show the beat grid. If changes are needed, propose them and get user approval. Small tweaks here can make a huge difference in how the song sounds when Mureka renders it.
+Show the user:
+1. The refined lyrics with all changes applied
+2. A brief summary of what you changed and why (e.g., "Tightened verse 2 line 3 from 14 to 9 syllables; shifted chorus hook to open vowels")
+3. The rhythm analysis table for the chorus (the most critical section)
 
-### Phase 5: Music Theory Pass
+Ask: "Happy with these refinements, or want to adjust anything?"
 
-A final polish pass applying music theory principles:
+### Phase 4: Style Prompt
 
-- **Rhyme scheme consistency** — are verse rhyme patterns maintained? Are there unintentional near-rhymes that feel sloppy?
-- **Vowel quality in the chorus** — open vowels (ah, oh, ee, ay) sing better than closed ones (uh, ih). Nudge chorus hooks toward open sounds.
-- **Melodic phrasing** — do line lengths allow natural breathing? Are there spots where a singer would run out of air?
-- **Repetition and variation** — enough repetition for catchiness, enough variation to avoid monotony? Does the chorus earn its repetitions?
-- **Emotional arc** — does the song build? Does the bridge provide contrast? Does the final chorus feel like a payoff?
+Once lyrics are finalized, generate 3 style prompt options. Each should be a distinct creative direction — not minor wording variations.
 
-Suggest any final tweaks. Get user sign-off.
+A good Mureka style prompt prioritizes (in order of impact):
 
-### Phase 6: Final Output
+1. **Genre/subgenre** — "90s hip-hop boom bap", "indie folk", "K-pop dance-pop"
+2. **Tempo/energy** — "upbeat 128 BPM", "slow ballad", "mid-tempo groove"
+3. **Vocal style** — "raspy male vocal", "ethereal female harmonies", "talk-singing"
+4. **Instrumentation** — "acoustic guitar, hand claps, light percussion", "808 bass, synth pads"
+5. **Mood/atmosphere** — "nostalgic and warm", "dark and brooding", "playful and bright"
+6. **Production style** — "lo-fi bedroom production", "polished pop production", "live band feel"
 
-Present the complete, production-ready song package:
+Stay within 1000 characters. No vague filler — be specific and concrete.
 
+Let the user pick one, combine elements, or write their own.
+
+### Phase 5: Write Output File
+
+Once both lyrics and style prompt are finalized, write the complete song to a markdown file using the Write tool:
+
+**File path:** `songs/{song-title-kebab-case}.md`
+
+**File format:**
+
+```markdown
+# {Song Title}
+
+## Style Prompt
+
+{the finalized style prompt}
+
+## Lyrics
+
+{the finalized lyrics with all bracket-notation intact}
+
+---
+
+*Generated with create-mureka-song skill*
+*Style prompt: {character count}/1000 chars*
+*Lyrics: {character count}/5000 chars*
 ```
-## [Song Title]
 
-### Style Prompt
-[the finalized style prompt]
+Create the `songs/` directory if it doesn't exist (check with `ls` first).
 
-### Lyrics
-[the finalized lyrics with all bracket-notation intact]
-```
-
-Confirm character counts are within limits. If either exceeds the limit, trim and get approval.
+Tell the user the file path so they can find it.
 
 ## Quality Bar
 
-Before presenting the final output, verify:
+Before writing the output file, verify:
 
 - [ ] All production notes use [brackets], never (parentheses)
 - [ ] Lyrics <= 5000 characters
 - [ ] Style prompt <= 1000 characters
 - [ ] Chorus is the strongest, most memorable section
 - [ ] Every section is labeled with [brackets]
-- [ ] No awkward syllable cramming in any line
+- [ ] No syllable cramming — all lines within breath limits for the genre's tempo
+- [ ] Stress patterns are natural — no collisions, no weak words on strong beats
 - [ ] Rhyme scheme is consistent within sections
+- [ ] Chorus vowels skew open (ah, oh, ee, ay)
 - [ ] Emotional arc builds across the song
+- [ ] Prosody matches intended mood
